@@ -14,18 +14,18 @@ _You are free to propose agenda items for future meetings via pull requests._
   - **Unaffiliated Individuals**: Sign the [DIF Feedback Agreement](https://bit.ly/DIF-feedback-agreement) and select "Identifiers & Discovery" WG
   - **Participating on behalf of an Organization**:
     - Ensure your organization has signed the IPR release. See CONTRIBUTING.md, Prerequisites #2 for details.
-- Time: Every second Monday, 14:00 UTC / 15:00 CET / 06:30 PST / 19:30 IST
+- Time: Every second Monday, 15:00 CET/CEST / 14:00 UTC / 06:30 PST / 19:30 IST
 - [Subscribe to DIF&#39;s calendar](https://calendar.google.com/calendar/u/0?cid=ZGVjZW50cmFsaXplZC5pZGVudGl0eUBnbWFpbC5jb20)
 - [Zoom room](https://us02web.zoom.us/j/88676811119?pwd=YxKNPVRvfeBihnIJQUa9i1uDHrPidH.1), Meeting ID: 886 7681 1119, Passcode: 911881
 
-## Meeting - 30 November 2026 - (1400 UTC / 1500 CET / 0630 PST / 1930 IST) - Sumit
+## Meeting - 30 November 2026 - (1500 CET / 1400 UTC / 0630 PST / 1930 IST) - Sumit
 
 1. Welcome and Introductions
 2. Logistics
    - [CONTRIBUTING.md](./CONTRIBUTING.md)
    - [Code of Conduct](https://github.com/decentralized-identity/org/blob/main/code-of-conduct.md)
    - Reminder: [join the mailing list](https://lists.identity.foundation/g/id-wg)
-   - New cadence: every second Monday at 14:00 UTC. Next call: 30 November 2026.
+   - New cadence: every second Monday at 15:00 CET/CEST. Next call: 30 November 2026.
 3. Chair update. Christian Saucier has stepped down; thank you, Christian. Sumit Vekariya (ZKred) and Markus Sabadello (Danube Tech) co-chair. This group now runs as the DID Methods work item of the [Identifiers & Discovery WG](https://github.com/decentralized-identity/identifiers-discovery/).
 4. did:webs. The 60-day review period reopened on 4 November. The chairs will ask for the evidence behind column 9 (multiple implementations): a conformance suite tied to one spec version, passed by at least two implementations in different languages. Schedule a session for Kent Bull (GLEIF) and Glenn Gore (Affinidi) to present. Open a review PR with a dated end of the period.
 5. did:hedera. Confirm the 60-day review has closed. Finalise the findings document and remove the duplicate row in the status table.
@@ -35,7 +35,7 @@ _You are free to propose agenda items for future meetings via pull requests._
 9. W3C DID Methods WG: status after the AC review (Juan).
 10. Any other business. Minutes will be added below this agenda after the call.
 
-## ~~Meeting - 16 November 2026 - (1400 UTC / 1500 CET / 0630 PST / 1930 IST)~~ - canceled
+## ~~Meeting - 16 November 2026 - (1500 CET / 1400 UTC / 0630 PST / 1930 IST)~~ - canceled
 
 ## Meeting - 4 November 2026 - (1800 CET) 
 
