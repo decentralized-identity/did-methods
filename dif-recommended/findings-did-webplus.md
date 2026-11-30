@@ -11,7 +11,7 @@ This process is documented here: <https://github.com/decentralized-identity/did-
 
 **DID method:** `did:webplus`
 
-**DID method specification:** [v0.9](https://ledgerdomain.github.io/did-webplus-spec/)
+**DID method specification:** [v0.9]([https://ledgerdomain.github.io/did-webplus-spec/)](https://github.com/LedgerDomain/did-webplus-spec/blob/98946046d332885bf9d4444b3fa0cd048456579d/spec.md#didwebplus-method-specification)
 
 **Open issues (0):** <https://github.com/LedgerDomain/did-webplus-spec/issues>
 
