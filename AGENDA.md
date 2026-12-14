@@ -14,9 +14,24 @@ _You are free to propose agenda items for future meetings via pull requests._
   - **Unaffiliated Individuals**: Sign the [DIF Feedback Agreement](https://bit.ly/DIF-feedback-agreement) and select "Identifiers & Discovery" WG
   - **Participating on behalf of an Organization**:
     - Ensure your organization has signed the IPR release. See CONTRIBUTING.md, Prerequisites #2 for details.
-- Time: Every second Monday, 15:00 CET/CEST / 14:00 UTC / 06:30 PST / 19:30 IST
+- Time: Every second Monday, 15:00 CET/CEST / 14:00 UTC / 06:00 PST / 19:30 IST
 - [Subscribe to DIF&#39;s calendar](https://calendar.google.com/calendar/u/0?cid=ZGVjZW50cmFsaXplZC5pZGVudGl0eUBnbWFpbC5jb20)
 - [Zoom room](https://us02web.zoom.us/j/88676811119?pwd=YxKNPVRvfeBihnIJQUa9i1uDHrPidH.1), Meeting ID: 886 7681 1119, Passcode: 911881
+
+## Meeting - 14 December 2026 - (1500 CET / 1400 UTC / 0600 PST / 1930 IST)
+
+1. Welcome and Introductions
+2. Logistics
+   - [CONTRIBUTING.md](./CONTRIBUTING.md)
+   - [Code of Conduct](https://github.com/decentralized-identity/org/blob/main/code-of-conduct.md)
+   - Reminder: [join the mailing list](https://lists.identity.foundation/g/id-wg)
+3. did:julia: first deep dive. Ken Griggs (Julia Social) presents. The introductory presentation took place at the Identifiers & Discovery WG in September 2026. A proposal PR is to follow.
+4. did:webs: status. The group asked for a cross-test of the Python reference implementation and keri-ts against one spec version. Proposed date for the demonstration: 11 January 2027, to be confirmed.
+5. did:hedera: now recommended. Remove the duplicate row in the status table. Blog post to announce it (Sumit).
+6. did:content: schedule the presentation slot.
+7. did:soul: schedule the deep dive.
+8. The DIF recommended process and the W3C DID Methods WG: blog post (Juan).
+9. Any other business. Minutes will be added below this agenda after the call.
 
 ## Meeting - 30 November 2026 - (1500 CET / 1400 UTC / 0630 PST / 1930 IST) - Sumit
 
