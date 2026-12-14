@@ -4,23 +4,43 @@ This is a proposal for `did:julia` to be considered for DIF-recommended status b
 
 ## Description
 
-`did:julia` is a DID method rooted in singleton coins on the [Chia blockchain](https://www.chia.net/). A `did:julia` identifier is the base58 encoding of a Chia singleton launcher ID:
+`did:julia` is a DID method rooted in singleton coins on the [Chia blockchain](https://www.chia.net/). The identifier is the base58 encoding of the singleton's launcher ID:
 
 ```
 did:julia:ArD2JyqfkVVbT9Liegqu4jcfBEXtHnPofmF2rsBuq1TX
 ```
 
-The DID is created through a *prelauncher* coin whose puzzle embeds the DID's original BLS12-381 public key, so the launcher ID (the identifier itself) is a hash commitment to that key. Every later state change is a recorded spend of the singleton, so the full key history verifies from genesis with no registry, PKI, or key directory. A signature made under a retired key still verifies against the DID that made it.
+A *prelauncher* coin embeds the DID's genesis BLS12-381 key, so the launcher ID is a hash commitment to that key. Every later state change is a signed spend of the singleton, recorded on chain. A DID's whole key history therefore verifies from the identifier alone, and a signature made under a retired key still verifies against the DID that made it.
 
-The method has three properties that set it apart:
+Many ledger-anchored methods record keys and leave policy to the application. `did:julia` puts the policy in the method: the singleton's on-chain code enforces who may control the DID, how control is recovered, and what the DID may delegate, on every spend.
 
-1. **Self-certification from genesis.** The identifier commits to the genesis key, and the chain records every rotation after it.
-2. **No issuer or provider on the verification path.** Resolving a DID, checking its keys, and verifying a credential it presents are all reads of public Chia state. Any public Chia node, the verifier's own node, or an offline snapshot can answer. Julia Social, the method's originator, is not contacted.
-3. **Whole-identity authorization.** A DID spend is authorized under the identity's ownership model: single key, multi-key, multi-class multisig, or custody by another DID. All signatures in a spend bundle aggregate into one fixed-size BLS12-381 signature.
+### Control: enforced by the chain, not by convention
 
-The method supports routine key rotation, time-locked assisted recovery through recovery-participant DIDs, pre-rotated-key recovery, custodied DIDs, delegated credential issuance through issuer key singletons, and Merkleized-bitfield revocation. Credential claims map to W3C Verifiable Credentials 2.0, and resolution produces a DID 1.1 DID Document.
+- **Multi-class multisig.** Keys are grouped into classes, each with its own quorum, and a spend must satisfy a quorum of classes: for example, two of five engineering keys *and* one of three executive keys. That is richer than flat M-of-N. Keys sit in a Merkle tree committed on chain and are revealed only when used.
+- **Multi-class, multi-participant recovery.** Recovery participants are DIDs, not raw keys, so a participant can rotate its own keys without the recovering DID being reconfigured. The participant quorum is multi-class, like the authentication quorum. Recovery is time-locked, blocks normal operations while pending so a compromised key cannot race it, and can be cancelled.
+- **Pre-rotated keys.** A DID commits in advance to a successor key configuration. If the current keys are lost or compromised, the successor takes over immediately, cancels any recovery in flight, and commits the next pre-rotation.
+- **Custodians.** One DID can operate another, for example a guardian for a dependant or a firm for a fund. Each custodian command is attributed on chain. A custodian cannot rotate the owner's keys, take part in recovery, or pass custody on.
+- **No deletion.** The method has no melt operation, so someone who seizes a DID temporarily cannot destroy it and leave the owner nothing to recover.
 
-**Why recommend it.** `did:julia` is a ledger-anchored method for long-lived identifiers. Key history is verifiable from the identifier alone, recovery is built in, and verification does not phone home. It serves people, organizations, software agents, and objects through one model. It is registered in the W3C DID method registry, runs in production on Chia mainnet, and has a public, Apache 2.0 specification and implementations in three languages.
+### Delegation and authority chains: native to the method
+
+- **Delegation through issuer keys.** A DID launches issuer key singletons for itself or for delegates such as staff, branches, or partners. The chain enforces each key's scope: validity window, maximum credential lifetime, and the set of properties it may issue. The DID can revoke single credentials by index or melt the key, which invalidates everything that key ever signed.
+- **Antecedents.** A credential can require other credentials, from other issuers and about other subjects, to be presented with it. That gives machine-verifiable chains of authority: for example, a professional licence that is valid only alongside the regulator's accreditation of the body that issued it. Revoking an antecedent cascades: every credential that depends on it stops verifying, with no action from the dependants' issuers.
+
+### Verification: no phone home, online or off
+
+- **Nobody is contacted.** Resolving a DID and verifying a credential are reads of public chain state from any Chia node, including the verifier's own. Neither the issuer nor Julia Social learns when, where, or to whom a credential is shown.
+- **Fully offline presentation.** A verifier with a snapshot of issuer keys and revocation state verifies presentations with no connectivity, because the presenter's DID lineage is self-certifying.
+- **One signature per presentation.** The presenter's authentication and every claim, from any number of independent issuers, aggregate into one nonce-bound BLS12-381 signature.
+- **Private by construction.** No personal data goes on chain: claims are salted hash commitments, and revocation bitfields carry no holder identifiers. Off-chain presentations carry a structural invalidator, so a private presentation can never be posted to the chain as a public record. One holder can keep many unlinkable DIDs, one per context.
+
+### DID Documents through Chia DataLayer
+
+Each DID can point (state slot 7) to a Chia DataLayer store that holds its DID Document as key-value data. DataLayer anchors the store's root hash on chain, and mirrors run by anyone can store and serve copies, which readers check against that root. Publication therefore depends on no single host, and no single host sees every lookup. The pointer is shipped on mainnet. **Writing documents to DataLayer and resolving them is specified but not yet implemented** (spec §7.2, §12). Until it ships, resolvers build the default DID Document from on-chain state, which is all verification needs.
+
+### Why recommend it
+
+`did:julia` gives the group a ledger-anchored method where rotation, recovery, custody, and delegation are enforced by the method itself, and where verification works offline and reveals nothing to the issuer. It is registered in the W3C DID method registry and runs in production on Chia mainnet. Its specification and resolvers are public under Apache 2.0, with implementations in three languages.
 
 ## Existing materials
 
@@ -31,12 +51,13 @@ The method supports routine key rotation, time-locked assisted recovery through 
 - **TypeScript resolver for the DIF [`did-resolver`](https://github.com/decentralized-identity/did-resolver) interface (Apache 2.0):** [`ts/`](https://github.com/julia-social/did-julia/tree/main/ts). It reaches the same state without a CLVM engine and runs in edge runtimes. Its results are byte-equivalent to the Python resolver's against committed mainnet fixtures.
 - **Version-specific resolution** (`versionId`, `versionTime`): implemented in both resolvers, in review at [julia-social/did-julia#3](https://github.com/julia-social/did-julia/pull/3).
 - **Production drivers and mobile app:** Rust drivers and the [not.bot](https://not.bot) app (proprietary).
+- **Universal resolver drivers:** a did:julia driver for DIF's [ThisDID](https://github.com/decentralized-identity/thisdid) resolver, in review at [decentralized-identity/thisdid#2](https://github.com/decentralized-identity/thisdid/pull/2). A driver for the DIF Universal Resolver, with Danube Tech, is in progress.
 - **Test suites:** both resolvers run in CI on every push (Python 3.10 to 3.13, Node 20 and 22). A weekly job resolves canary DIDs against live mainnet.
 - **JSON-LD context:** <https://not.bot/ns/did-julia/v1>
 - **Background documentation:** <https://not.bot/technology/>
 - **Introductory presentation:** Identifiers & Discovery WG, September 2026.
 
-Not yet done: a Universal Resolver driver, a W3C DID test suite submission, and a DID Traits evaluation. All three are planned. Publishing DID Document contents through Chia DataLayer is specified but not implemented (spec §7.2, §12). Until it ships, resolvers produce the default DID Document from on-chain state.
+Not yet done: a W3C DID test suite submission and a DID Traits evaluation. Both are planned. Publishing DID Document contents through Chia DataLayer is specified but not implemented (spec §7.2, §12). Until it ships, resolvers produce the default DID Document from on-chain state.
 
 ## Meeting the selection criteria
 
