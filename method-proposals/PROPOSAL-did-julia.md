@@ -12,35 +12,48 @@ did:julia:ArD2JyqfkVVbT9Liegqu4jcfBEXtHnPofmF2rsBuq1TX
 
 A *prelauncher* coin embeds the DID's genesis BLS12-381 key, so the launcher ID is a hash commitment to that key. Every later state change is a signed spend of the singleton, recorded on chain. A DID's whole key history therefore verifies from the identifier alone, and a signature made under a retired key still verifies against the DID that made it.
 
-Many ledger-anchored methods record keys and leave policy to the application. `did:julia` puts the policy in the method: the singleton's on-chain code enforces who may control the DID, how control is recovered, and what the DID may delegate, on every spend.
+Many ledger-anchored methods record keys and leave policy to the application. `did:julia` puts the policy in the method. The singleton's on-chain code enforces who may control the DID, how control is recovered, and how authority is delegated. The credential and presentation model is part of the method too, so the properties below hold for every implementation, not only for one product.
+
+### Verification: no phone home, online or offline
+
+- **Nobody is contacted.** Resolving a DID and verifying a presentation are reads of public chain state from any Chia node, including the verifier's own. Neither the issuer nor Julia Social learns when, where, or to whom a credential is shown. Revocation is checked against chain state, not an issuer endpoint.
+- **Three modes, one proof.** The same presentation verifies on chain (a public record, atomic with a payment if wanted), online off chain (no fee, no transaction, no record that the interaction happened), and fully offline (against a snapshot of issuer keys and revocation state, with no network at all). An off-chain presentation is a well-formed Chia spend carrying one deliberately impossible condition: the verifier replays all of it, and it can never land on chain.
+- **Many issuers, one signature.** The presenter's authentication and claims from any number of independent issuers aggregate into one nonce-bound BLS12-381 signature. A verifier, or anyone who later obtains the presentation, cannot extract a claim and replay it elsewhere, so collected presentations never become a stockpile of reusable credentials.
+- **Selective disclosure without ZK machinery.** Every credential carries one claim, so disclosure is a list operation: present the claims a request needs and omit the rest.
+- **Private by construction.** No personal data goes on chain: claims are salted hash commitments, and revocation bitfields carry no holder identifiers. One holder can keep many unlinkable DIDs, one per context.
+
+### Presentations that carry a payload
+
+Signing is presenting. The envelope that presents credentials also carries a signed message: the content rides as the message element, the credential claims ride beside it, and one aggregate signature binds them. Nothing can be stripped off the payload or lifted onto other content. A document is a structured payload: its hash and the metadata that scopes it are encoded as dCBOR, and the verifier replays the encoding to check the commitment. The result is a signature that states *who* signed, *what* they are qualified to sign it as, and *what* they signed, with one trust model to audit. When a verifier's request prompts the signature, the presentation can embed a signed copy of that request, so over-asking is visible in the artifact itself.
+
+### Authority that travels as credentials
+
+- **Antecedents.** A credential can name other credentials as antecedents and is valid only when they are presented with it and are themselves valid. Antecedents can come from issuers who never coordinated, and the dependent issuer learns only that they exist and stand unrevoked, not their values. Revoking an antecedent cascades: the next presentation of every dependent credential fails, with no notification step and no action from its issuer. Antecedents can name a different subject, which turns two-person rules into pure cryptography: two paired claims that each require the other present only when both holders merge their presentations.
+- **Delegation is itself a credential.** It inherits the whole credential lifecycle: time-bounded, and scoped by issuer, by property, and even by value ("present my job title, never my salary"). It can be subdelegated when the issuer allows it, is walked link by link at presentation, and can be revoked at any link, cutting off everyone downstream at once. Issuers can mark a credential non-delegatable.
+- **Holder presentation.** Anyone holding a copy of a credential can present it as supporting context without claiming to be its subject. One presenter can carry a whole chain of authority, for example a ticket, the seller's authorization, and the organizer's domain ownership.
+- **Scoped issuer keys.** A DID issues through issuer key singletons whose validity window, maximum credential lifetime, and allowed properties the chain enforces. Up to 512 revocations fit in one transaction, and melting an issuer key retires everything it ever signed.
 
 ### Control: enforced by the chain, not by convention
 
-- **Multi-class multisig.** Keys are grouped into classes, each with its own quorum, and a spend must satisfy a quorum of classes: for example, two of five engineering keys *and* one of three executive keys. That is richer than flat M-of-N. Keys sit in a Merkle tree committed on chain and are revealed only when used.
-- **Multi-class, multi-participant recovery.** Recovery participants are DIDs, not raw keys, so a participant can rotate its own keys without the recovering DID being reconfigured. The participant quorum is multi-class, like the authentication quorum. Recovery is time-locked, blocks normal operations while pending so a compromised key cannot race it, and can be cancelled.
-- **Pre-rotated keys.** A DID commits in advance to a successor key configuration. If the current keys are lost or compromised, the successor takes over immediately, cancels any recovery in flight, and commits the next pre-rotation.
-- **Custodians.** One DID can operate another, for example a guardian for a dependant or a firm for a fund. Each custodian command is attributed on chain. A custodian cannot rotate the owner's keys, take part in recovery, or pass custody on.
-- **No deletion.** The method has no melt operation, so someone who seizes a DID temporarily cannot destroy it and leave the owner nothing to recover.
-
-### Delegation and authority chains: native to the method
-
-- **Delegation through issuer keys.** A DID launches issuer key singletons for itself or for delegates such as staff, branches, or partners. The chain enforces each key's scope: validity window, maximum credential lifetime, and the set of properties it may issue. The DID can revoke single credentials by index or melt the key, which invalidates everything that key ever signed.
-- **Antecedents.** A credential can require other credentials, from other issuers and about other subjects, to be presented with it. That gives machine-verifiable chains of authority: for example, a professional licence that is valid only alongside the regulator's accreditation of the body that issued it. Revoking an antecedent cascades: every credential that depends on it stops verifying, with no action from the dependants' issuers.
-
-### Verification: no phone home, online or off
-
-- **Nobody is contacted.** Resolving a DID and verifying a credential are reads of public chain state from any Chia node, including the verifier's own. Neither the issuer nor Julia Social learns when, where, or to whom a credential is shown.
-- **Fully offline presentation.** A verifier with a snapshot of issuer keys and revocation state verifies presentations with no connectivity, because the presenter's DID lineage is self-certifying.
-- **One signature per presentation.** The presenter's authentication and every claim, from any number of independent issuers, aggregate into one nonce-bound BLS12-381 signature.
-- **Private by construction.** No personal data goes on chain: claims are salted hash commitments, and revocation bitfields carry no holder identifiers. Off-chain presentations carry a structural invalidator, so a private presentation can never be posted to the chain as a public record. One holder can keep many unlinkable DIDs, one per context.
+- **Multi-class multisig.** Keys are grouped into classes, each with its own M-of-N quorum, and a spend must satisfy a quorum of classes. Julia Social's own corporate DID requires two of three executives *and* one of three air-gapped hardware signers. One policy governs every operation the DID performs, from key rotation to delegation. Keys are Merkle-committed on chain and revealed only when used.
+- **Multi-class, multi-participant recovery.** Recovery participants are DIDs, not raw keys, under the same multi-class quorum model, for example "two family members and one professional recovery agent." Recovery is time-locked, locks normal operations while pending so a compromised key cannot race it, and the owner can cancel a malicious attempt.
+- **Pre-rotated keys.** A DID commits in advance to a successor key configuration. On compromise, the successor takes over immediately, cancels any recovery in flight, and commits the next pre-rotation. It works alongside assisted recovery, not in place of it.
+- **Custodians.** One DID can operate another, as in guardianship, power of attorney, enterprise custody, or keyless DIDs for devices. Each custodian command is attributed on chain. A custodian cannot rotate the owner's keys, cannot join recovery, and cannot extend custody to a third identity. This is the DID Core controller idea, with limits on what a controller can do.
+- **No deletion.** The method has no melt operation, so someone who seizes a DID temporarily cannot destroy it.
 
 ### DID Documents through Chia DataLayer
 
-Each DID can point (state slot 7) to a Chia DataLayer store that holds its DID Document as key-value data. DataLayer anchors the store's root hash on chain, and mirrors run by anyone can store and serve copies, which readers check against that root. Publication therefore depends on no single host, and no single host sees every lookup. The pointer is shipped on mainnet. **Writing documents to DataLayer and resolving them is specified but not yet implemented** (spec §7.2, §12). Until it ships, resolvers build the default DID Document from on-chain state, which is all verification needs.
+Each DID can point (state slot 7) to a Chia DataLayer store that holds its DID Document as key-value data. DataLayer anchors the store's root hash on chain. Mirrors run by anyone can store and serve copies, which readers check against that root. Publication therefore depends on no single host, and no single host sees every lookup. The pointer is shipped on mainnet. **Writing documents to DataLayer and resolving them is specified but not yet implemented** (spec §7.2, §12). Until it ships, resolvers build the default DID Document from on-chain state, which is all verification needs.
 
 ### Why recommend it
 
-`did:julia` gives the group a ledger-anchored method where rotation, recovery, custody, and delegation are enforced by the method itself, and where verification works offline and reveals nothing to the issuer. It is registered in the W3C DID method registry and runs in production on Chia mainnet. Its specification and resolvers are public under Apache 2.0, with implementations in three languages.
+`did:julia` gives the group a ledger-anchored method whose credential layer is part of the method:
+- verification that works offline and reveals nothing to the issuer,
+- presentations that bind a signed payload to the signer's credentials,
+- authority chains with cascade revocation,
+- rotation, recovery, and custody enforced on chain.
+
+It is registered in the W3C DID method registry and runs in production on Chia mainnet. Its specification and resolvers are public under Apache 2.0, with implementations in three languages.
 
 ## Existing materials
 
