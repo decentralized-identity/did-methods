@@ -47,7 +47,7 @@ Signing is presenting. The envelope that presents credentials also carries a sig
 - **Mirrored by anyone.** Any party can announce on chain that it serves a store, backing the announcement with locked XCH. Because the data proves itself, a stranger's mirror is as good as the owner's. Hosts propagate new roots to each other, so a document stays available when its original host goes away.
 - **Served without trust or tracking.** A resolver picks among announced hosts at random and checks every byte against the on-chain root, so a host can withhold a document but cannot alter one. Hosts can be reached through Oblivious HTTP, so a host serving a document need not learn who is looking it up.
 
-This is built in the Julia driver and DataLayer host, which are about to be released under Apache 2.0. The published spec (v1.0, §7.2 and §12) still lists document publication as not implemented, and will be updated with the release. Verification never depends on the document: resolvers without DataLayer support build the default DID Document from on-chain state.
+This is built in the Rust driver and its DataLayer host, which are to be open-sourced soon. The published spec (v1.0, §7.2 and §12) still lists document publication as not implemented, and will be updated with the release. Verification never depends on the document: resolvers without DataLayer support build the default DID Document from on-chain state.
 
 ### Why recommend it
 
@@ -67,14 +67,15 @@ It is registered in the W3C DID method registry and runs in production on Chia m
 - **Python reference resolver (Apache 2.0):** [`src/did_julia/`](https://github.com/julia-social/did-julia/tree/main/src/did_julia). It resolves live mainnet DIDs and checks the recomputed state against the on-chain singleton puzzle hash.
 - **TypeScript resolver for the DIF [`did-resolver`](https://github.com/decentralized-identity/did-resolver) interface (Apache 2.0):** [`ts/`](https://github.com/julia-social/did-julia/tree/main/ts). It reaches the same state without a CLVM engine and runs in edge runtimes. Its results are byte-equivalent to the Python resolver's against committed mainnet fixtures.
 - **Version-specific resolution** (`versionId`, `versionTime`): implemented in both resolvers, in review at [julia-social/did-julia#3](https://github.com/julia-social/did-julia/pull/3).
-- **Production drivers and mobile app:** Rust drivers and the [not.bot](https://not.bot) app (proprietary).
+- **Rust driver:** the production driver used by not.bot, covering DID operations, presentations, offline verification, and DataLayer document hosting. It is to be open-sourced soon.
+- **Mobile app:** [not.bot](https://not.bot) (proprietary).
 - **Universal resolver drivers:** a did:julia driver for DIF's [ThisDID](https://github.com/decentralized-identity/thisdid) resolver, in review at [decentralized-identity/thisdid#2](https://github.com/decentralized-identity/thisdid/pull/2). A driver for the DIF Universal Resolver, with Danube Tech, is in progress.
 - **Test suites:** both resolvers run in CI on every push (Python 3.10 to 3.13, Node 20 and 22). A weekly job resolves canary DIDs against live mainnet.
 - **JSON-LD context:** <https://not.bot/ns/did-julia/v1>
 - **Background documentation:** <https://not.bot/technology/>
 - **Introductory presentation:** Identifiers & Discovery WG, September 2026.
 
-Not yet done: a W3C DID test suite submission and a DID Traits evaluation. Both are planned. DataLayer document publication is built and awaits the Julia driver's release (see above).
+Not yet done: a W3C DID test suite submission and a DID Traits evaluation. Both are planned. DataLayer document publication is built and awaits the Rust driver's release (see above).
 
 ## Meeting the selection criteria
 
