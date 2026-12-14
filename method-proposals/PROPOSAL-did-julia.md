@@ -41,9 +41,13 @@ Signing is presenting. The envelope that presents credentials also carries a sig
 - **Custodians.** One DID can operate another, as in guardianship, power of attorney, enterprise custody, or keyless DIDs for devices. Each custodian command is attributed on chain. A custodian cannot rotate the owner's keys, cannot join recovery, and cannot extend custody to a third identity. This is the DID Core controller idea, with limits on what a controller can do.
 - **No deletion.** The method has no melt operation, so someone who seizes a DID temporarily cannot destroy it.
 
-### DID Documents through Chia DataLayer
+### DID Documents through Chia DataLayer: stored, mirrored, and served without a single host
 
-Each DID can point (state slot 7) to a Chia DataLayer store that holds its DID Document as key-value data. DataLayer anchors the store's root hash on chain. Mirrors run by anyone can store and serve copies, which readers check against that root. Publication therefore depends on no single host, and no single host sees every lookup. The pointer is shipped on mainnet. **Writing documents to DataLayer and resolving them is specified but not yet implemented** (spec §7.2, §12). Until it ships, resolvers build the default DID Document from on-chain state, which is all verification needs.
+- **Stored under the DID's control.** Each DID owns one DataLayer store, whose root hash commits the DID Document's contents and is anchored on chain. The DID points to the store from its own state. Only the DID can change the store's owner or delegates, or retire it. Writers the DID delegates can update the document and nothing else.
+- **Mirrored by anyone.** Any party can announce on chain that it serves a store, backing the announcement with locked XCH. Because the data proves itself, a stranger's mirror is as good as the owner's. Hosts propagate new roots to each other, so a document stays available when its original host goes away.
+- **Served without trust or tracking.** A resolver picks among announced hosts at random and checks every byte against the on-chain root, so a host can withhold a document but cannot alter one. Hosts can be reached through Oblivious HTTP, so a host serving a document need not learn who is looking it up.
+
+This is built in the Julia driver and DataLayer host, which are about to be released under Apache 2.0. The published spec (v1.0, §7.2 and §12) still lists document publication as not implemented, and will be updated with the release. Verification never depends on the document: resolvers without DataLayer support build the default DID Document from on-chain state.
 
 ### Why recommend it
 
@@ -70,7 +74,7 @@ It is registered in the W3C DID method registry and runs in production on Chia m
 - **Background documentation:** <https://not.bot/technology/>
 - **Introductory presentation:** Identifiers & Discovery WG, September 2026.
 
-Not yet done: a W3C DID test suite submission and a DID Traits evaluation. Both are planned. Publishing DID Document contents through Chia DataLayer is specified but not implemented (spec §7.2, §12). Until it ships, resolvers produce the default DID Document from on-chain state.
+Not yet done: a W3C DID test suite submission and a DID Traits evaluation. Both are planned. DataLayer document publication is built and awaits the Julia driver's release (see above).
 
 ## Meeting the selection criteria
 
