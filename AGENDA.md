@@ -18,6 +18,8 @@ _You are free to propose agenda items for future meetings via pull requests._
 - [Subscribe to DIF&#39;s calendar](https://calendar.google.com/calendar/u/0?cid=ZGVjZW50cmFsaXplZC5pZGVudGl0eUBnbWFpbC5jb20)
 - [Zoom room](https://us02web.zoom.us/j/88676811119?pwd=YxKNPVRvfeBihnIJQUa9i1uDHrPidH.1), Meeting ID: 886 7681 1119, Passcode: 911881
 
+## ~~Meeting - 27 December 2026 - (1500 CET / 1400 UTC / 0630 PST / 1930 IST)~~ - canceled
+
 ## Meeting - 14 December 2026 - (1500 CET / 1400 UTC / 0600 PST / 1930 IST)
 
 1. Welcome and Introductions
